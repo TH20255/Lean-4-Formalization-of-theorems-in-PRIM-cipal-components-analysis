@@ -12,12 +12,15 @@ variable {d : Nat} (E : EllipticalCore d)
 
 /-- The principal-coordinate profile packaged as `PrincipalBasisData`. -/
 noncomputable def toPrincipalBasisData : Prim.LinearAlgebra.PrincipalBasisData d where
+  representedMatrix := Matrix.diagonal E.profile.eigenvalue
   eigenvalue := E.profile.eigenvalue
   lambda_nonneg := E.profile.lambda_nonneg
   lambda_antitone := E.profile.lambda_antitone
   basisMatrix := 1
-  orthogonalBasis := True
-  diagonalizesCovariance := True
+  basisMatrix_orthogonal := by
+    rw [Matrix.mem_orthogonalGroup_iff]
+    simp
+  representedMatrix_eq_conjugate := by simp
 
 @[simp] theorem toPrincipalBasisData_eigenvalue (i : Prim.Idx d) :
     E.toPrincipalBasisData.eigenvalue i = E.profile.eigenvalue i := by

@@ -132,6 +132,32 @@ theorem leadingIndexSet_trace_le_trailingIndexSet_trace_of_formula
       (I := Prim.LinearAlgebra.trailingIndexSet d k)
       (Prim.LinearAlgebra.trailingIndexSet_card hk))
 
+/--
+At fixed cardinality, every selected coordinate set lies between the canonical
+leading and trailing trace endpoints under an affine selected-eigenvalue trace
+formula with nonpositive coefficient.
+-/
+theorem trace_sandwich_of_card_eq_of_formula
+    (q offset coeff : ℝ) (hcoeff : coeff ≤ 0)
+    (htrace :
+      ∀ I, E.preservedTraceOn q I = offset + coeff * E.selectedEigenSum I)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    E.preservedTraceOn q (Prim.LinearAlgebra.leadingIndexSet d k) ≤
+        E.preservedTraceOn q I ∧
+      E.preservedTraceOn q I ≤
+        E.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
+  constructor
+  · apply E.preservedTraceOn_le_of_selectedEigenSum_le_of_formula
+      q offset coeff hcoeff htrace
+    simpa [selectedEigenSum, Prim.LinearAlgebra.leadingPartialSum] using
+      (Prim.LinearAlgebra.sum_le_leadingPartialSum_of_card_eq
+        E.profile.eigenvalue E.profile.lambda_antitone hI)
+  · apply E.preservedTraceOn_le_of_selectedEigenSum_le_of_formula
+      q offset coeff hcoeff htrace
+    simpa [selectedEigenSum, Prim.LinearAlgebra.trailingPartialSum] using
+      (Prim.LinearAlgebra.trailingPartialSum_le_sum_of_card_eq
+        E.profile.eigenvalue E.profile.lambda_antitone hI)
+
 /-- Principal-basis fixed-cardinality leading-versus-trailing trace comparison
 under an affine selected-eigenvalue trace formula with nonpositive
 coefficient. -/
@@ -147,6 +173,24 @@ theorem leadingSet_trace_le_trailingSet_trace_of_formula
   rw [basis.leadingSet_eq_leadingIndexSet, basis.trailingSet_eq_trailingIndexSet]
   exact E.leadingIndexSet_trace_le_trailingIndexSet_trace_of_formula
     q offset coeff hcoeff htrace hk
+
+/--
+Principal-basis version of the fixed-cardinality trace sandwich under an affine
+selected-eigenvalue trace formula with nonpositive coefficient.
+-/
+theorem trace_sandwich_on_basis_of_card_eq_of_formula
+    (q offset coeff : ℝ) (hcoeff : coeff ≤ 0)
+    (htrace :
+      ∀ I, E.preservedTraceOn q I = offset + coeff * E.selectedEigenSum I)
+    (basis : Prim.LinearAlgebra.PrincipalBasisData d)
+    (_hbasis : ∀ i, basis.eigenvalue i = E.profile.eigenvalue i)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    E.preservedTraceOn q (basis.leadingSet k) ≤
+        E.preservedTraceOn q I ∧
+      E.preservedTraceOn q I ≤
+        E.preservedTraceOn q (basis.trailingSet k) := by
+  rw [basis.leadingSet_eq_leadingIndexSet, basis.trailingSet_eq_trailingIndexSet]
+  exact E.trace_sandwich_of_card_eq_of_formula q offset coeff hcoeff htrace hI
 
 
 end EllipticalCore

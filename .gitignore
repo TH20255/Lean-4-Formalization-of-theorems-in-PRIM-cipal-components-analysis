@@ -1,0 +1,13 @@
+# Lean/Lake build artifacts and downloaded dependencies.
+.lake/
+
+# Editor and OS-local files.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files.
+*.tmp
+*.log
+REVIEW.md

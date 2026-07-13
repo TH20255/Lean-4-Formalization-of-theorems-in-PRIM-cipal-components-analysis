@@ -103,6 +103,17 @@ theorem KDimensionalProfile.leadingIndexSet_trace_le_trailingIndexSet_trace_ofPr
       core.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
   exact P.leadingIndexSet_trace_le_trailingIndexSet_trace hk
 
+/-- Direct fixed-cardinality trace sandwich from the principal-box trace package. -/
+theorem KDimensionalProfile.trace_sandwich_of_card_eq_ofPrincipalBoxTraceFormulaData
+    {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
+    (P : EllipticalCore.PrincipalBoxTraceFormulaData core q hq)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    core.preservedTraceOn q (Prim.LinearAlgebra.leadingIndexSet d k) ≤
+        core.preservedTraceOn q I ∧
+      core.preservedTraceOn q I ≤
+        core.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
+  exact P.trace_sandwich_of_card_eq hI
+
 /-- Direct principal-basis leading-vs-trailing comparison from the principal-box trace package. -/
 theorem KDimensionalProfile.leadingSet_trace_le_trailingSet_trace_ofPrincipalBoxTraceFormulaData
     {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
@@ -113,5 +124,75 @@ theorem KDimensionalProfile.leadingSet_trace_le_trailingSet_trace_ofPrincipalBox
     core.preservedTraceOn q (basis.leadingSet k) ≤
       core.preservedTraceOn q (basis.trailingSet k) := by
   exact P.leadingSet_trace_le_trailingSet_trace basis hbasis hk
+
+/-- Direct principal-basis fixed-cardinality trace sandwich from the
+principal-box trace package. -/
+theorem KDimensionalProfile.trace_sandwich_on_basis_of_card_eq_ofPrincipalBoxTraceFormulaData
+    {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
+    (P : EllipticalCore.PrincipalBoxTraceFormulaData core q hq)
+    (basis : Prim.LinearAlgebra.PrincipalBasisData d)
+    (hbasis : ∀ i, basis.eigenvalue i = core.profile.eigenvalue i)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    core.preservedTraceOn q (basis.leadingSet k) ≤
+        core.preservedTraceOn q I ∧
+      core.preservedTraceOn q I ≤
+        core.preservedTraceOn q (basis.trailingSet k) := by
+  exact P.trace_sandwich_on_basis_of_card_eq basis hbasis hI
+
+/-- Direct fixed-cardinality trace sandwich from a principal-box
+centered-integral diagonal formula object. -/
+theorem KDimensionalProfile.trace_sandwich_of_card_eq_ofPrincipalBoxCenteredIntegralDiagFormula
+    {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
+    (D : EllipticalCore.PrincipalBoxCenteredIntegralDiagFormula core q hq)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    core.preservedTraceOn q (Prim.LinearAlgebra.leadingIndexSet d k) ≤
+        core.preservedTraceOn q I ∧
+      core.preservedTraceOn q I ≤
+        core.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
+  exact KDimensionalProfile.trace_sandwich_of_card_eq_ofPrincipalBoxTraceFormulaData
+    D.toTraceFormulaData hI
+
+/-- Direct principal-basis fixed-cardinality trace sandwich from a
+principal-box centered-integral diagonal formula object. -/
+theorem KDimensionalProfile.trace_sandwich_on_basis_of_card_eq_ofPrincipalBoxCenteredIntegralDiagFormula
+    {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
+    (D : EllipticalCore.PrincipalBoxCenteredIntegralDiagFormula core q hq)
+    (basis : Prim.LinearAlgebra.PrincipalBasisData d)
+    (hbasis : ∀ i, basis.eigenvalue i = core.profile.eigenvalue i)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    core.preservedTraceOn q (basis.leadingSet k) ≤
+        core.preservedTraceOn q I ∧
+      core.preservedTraceOn q I ≤
+        core.preservedTraceOn q (basis.trailingSet k) := by
+  exact KDimensionalProfile.trace_sandwich_on_basis_of_card_eq_ofPrincipalBoxTraceFormulaData
+    D.toTraceFormulaData basis hbasis hI
+
+/-- Direct fixed-cardinality trace sandwich from a principal-box
+centered-product diagonal formula object. -/
+theorem KDimensionalProfile.trace_sandwich_of_card_eq_ofPrincipalBoxCenteredProductMomentDiagFormula
+    {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
+    (D : EllipticalCore.PrincipalBoxCenteredProductMomentDiagFormula core q hq)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    core.preservedTraceOn q (Prim.LinearAlgebra.leadingIndexSet d k) ≤
+        core.preservedTraceOn q I ∧
+      core.preservedTraceOn q I ≤
+        core.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
+  exact KDimensionalProfile.trace_sandwich_of_card_eq_ofPrincipalBoxTraceFormulaData
+    D.toTraceFormulaData hI
+
+/-- Direct principal-basis fixed-cardinality trace sandwich from a
+principal-box centered-product diagonal formula object. -/
+theorem KDimensionalProfile.trace_sandwich_on_basis_of_card_eq_ofPrincipalBoxCenteredProductMomentDiagFormula
+    {d : Nat} {core : EllipticalCore d} {q : ℝ} {hq : 0 ≤ q}
+    (D : EllipticalCore.PrincipalBoxCenteredProductMomentDiagFormula core q hq)
+    (basis : Prim.LinearAlgebra.PrincipalBasisData d)
+    (hbasis : ∀ i, basis.eigenvalue i = core.profile.eigenvalue i)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    core.preservedTraceOn q (basis.leadingSet k) ≤
+        core.preservedTraceOn q I ∧
+      core.preservedTraceOn q I ≤
+        core.preservedTraceOn q (basis.trailingSet k) := by
+  exact KDimensionalProfile.trace_sandwich_on_basis_of_card_eq_ofPrincipalBoxTraceFormulaData
+    D.toTraceFormulaData basis hbasis hI
 
 end Prim.Proofs

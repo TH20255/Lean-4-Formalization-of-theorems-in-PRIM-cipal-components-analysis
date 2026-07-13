@@ -70,6 +70,11 @@ noncomputable def toIntegralDiagUpperFormula
     (F : PrincipalBoxDiagonalCovarianceFamily E q hq) :
     F.toProductMomentDiagUpperFormula.diag.b = F.b := rfl
 
+@[simp] theorem toProductMomentDiagUpperFormula_diag_coeff
+    (F : PrincipalBoxDiagonalCovarianceFamily E q hq) :
+    F.toProductMomentDiagUpperFormula.diag.b -
+        F.toProductMomentDiagUpperFormula.diag.a = F.b - F.a := rfl
+
 @[simp] theorem toIntegralDiagUpperFormula_diag_a
     (F : PrincipalBoxDiagonalCovarianceFamily E q hq) :
     F.toIntegralDiagUpperFormula.diag.a = F.a := rfl
@@ -77,6 +82,11 @@ noncomputable def toIntegralDiagUpperFormula
 @[simp] theorem toIntegralDiagUpperFormula_diag_b
     (F : PrincipalBoxDiagonalCovarianceFamily E q hq) :
     F.toIntegralDiagUpperFormula.diag.b = F.b := rfl
+
+@[simp] theorem toIntegralDiagUpperFormula_diag_coeff
+    (F : PrincipalBoxDiagonalCovarianceFamily E q hq) :
+    F.toIntegralDiagUpperFormula.diag.b -
+        F.toIntegralDiagUpperFormula.diag.a = F.b - F.a := rfl
 
 end PrincipalBoxDiagonalCovarianceFamily
 

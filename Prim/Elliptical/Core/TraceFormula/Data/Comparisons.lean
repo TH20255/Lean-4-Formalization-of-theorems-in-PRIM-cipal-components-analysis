@@ -112,6 +112,18 @@ theorem leadingIndexSet_trace_le_trailingIndexSet_trace
   exact E.leadingIndexSet_trace_le_trailingIndexSet_trace_ofDiagonalEntries q hq P.a P.b
     P.coeff_nonpos P.diagonalEntries P.diagVal_eq hk
 
+/-- Fixed-cardinality trace sandwich for arbitrary selected coordinate sets
+from the packaged formula. -/
+theorem trace_sandwich_of_card_eq
+    (P : PrincipalBoxTraceFormulaData E q hq)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    E.preservedTraceOn q (Prim.LinearAlgebra.leadingIndexSet d k) ≤
+        E.preservedTraceOn q I ∧
+      E.preservedTraceOn q I ≤
+        E.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
+  exact E.trace_sandwich_of_card_eq_ofDiagonalEntries q hq P.a P.b
+    P.coeff_nonpos P.diagonalEntries P.diagVal_eq hI
+
 /-- Principal-basis fixed-cardinality leading-vs-trailing trace comparison. -/
 theorem leadingSet_trace_le_trailingSet_trace
     (P : PrincipalBoxTraceFormulaData E q hq)
@@ -122,6 +134,20 @@ theorem leadingSet_trace_le_trailingSet_trace
       E.preservedTraceOn q (basis.trailingSet k) := by
   exact E.leadingSet_trace_le_trailingSet_trace_ofDiagonalEntries q hq P.a P.b
     P.coeff_nonpos P.diagonalEntries P.diagVal_eq basis hbasis hk
+
+/-- Principal-basis fixed-cardinality trace sandwich for arbitrary selected
+coordinate sets from the packaged formula. -/
+theorem trace_sandwich_on_basis_of_card_eq
+    (P : PrincipalBoxTraceFormulaData E q hq)
+    (basis : Prim.LinearAlgebra.PrincipalBasisData d)
+    (hbasis : ∀ i, basis.eigenvalue i = E.profile.eigenvalue i)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    E.preservedTraceOn q (basis.leadingSet k) ≤
+        E.preservedTraceOn q I ∧
+      E.preservedTraceOn q I ≤
+        E.preservedTraceOn q (basis.trailingSet k) := by
+  exact E.trace_sandwich_on_basis_of_card_eq_ofDiagonalEntries q hq P.a P.b
+    P.coeff_nonpos P.diagonalEntries P.diagVal_eq basis hbasis hI
 
 end PrincipalBoxTraceFormulaData
 

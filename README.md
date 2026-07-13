@@ -1,47 +1,68 @@
-# Lean 4 Formalization of `PRIM-cipal components analysis` v0.1.0
+# PCA-Coordinate Endpoint Formalization v0.1.0
 
-This is the slim v0.1.0 Lean 4 / mathlib upload package for the
-accepted-assumptions stochastic-representation theorem described in
-[`docs/proof/THEOREM_NOTE.md`](docs/proof/THEOREM_NOTE.md).
+This is the slim, self-contained Lean 4 / mathlib release package for
+fixed-cardinality endpoint optimization over covariance-PCA coordinate subsets.
 
-The package proves rotation optimality from an elliptical stochastic
-representation plus explicit quantile/source and principal-box moment/formula
-inputs. It does not claim a derivation from characteristic functions or from
-bare measure theory.
+The primary theorem starts from the full-rank elliptical law
+$X\overset d=m+RAU$, with arbitrary location, invertible square $A$, a
+nonnegative square-integrable radius $R$, and an independent uniform spherical
+direction $U$. It derives the actual mean and covariance PCA basis before
+proving the coordinate-selection theorem.
+
+The package also exposes a broader law-level theorem for signed-exchangeable
+standardized coordinates and a direct constructor for independent coordinates
+with one common symmetric variance-standardized law.
+
+## Result
+
+Every PCA direction is cut at the same standardized marginal quantile. For a
+fixed number $k$ of constrained directions, all resulting acceptance boxes
+have one common probability. Among these equal-probability candidates:
+
+- trailing, or pettiest, coordinates minimize selected-coordinate volume;
+- leading coordinates minimize preserved covariance trace and Frobenius norm;
+- the opposite endpoint sets maximize the corresponding objectives.
+
+For the elliptical route the common probability is at least
+$1-k\alpha$. The signed-exchangeable route uses one-sided level $\alpha$ and
+has lower bound $1-2k\alpha$. These are induced common probabilities, not a
+calibration to an arbitrary externally prescribed exact probability.
+
+Optimization is only over coordinate subsets after PCA. It is not a claim of
+global optimality over arbitrary orthogonal rotations.
 
 ## Build
 
 ```bash
 lake exe cache get
-lake build Prim
+lake build +Prim:olean
 ```
 
-Direct citation surfaces:
+The shortest import is:
 
-```bash
-lake build Prim.Release.TheoremMap.Core
-lake build Prim.Release.StochasticRepresentation.Core
-lake build Prim.Release.AcceptedAssumptionsV0
+```lean
+import Prim.V0
 ```
 
-## Lean Entrances
+Stable citations include:
 
-| Purpose | Module |
-| --- | --- |
-| Default slim root | `Prim` |
-| Public theorem aliases | `Prim.Release.TheoremMap.Core` |
-| Stochastic theorem aliases | `Prim.Release.StochasticRepresentation.Core` |
-| Accepted-assumptions aliases | `Prim.Release.AcceptedAssumptionsV0` |
+```lean
+Prim.Release.StochasticRepresentation.rawMatrixEllipticalPcaSelectionOptimalityConst
+Prim.Release.StochasticRepresentation.rawMatrixEllipticalEqualProbabilityMinimumVolumeCoverageConst
+Prim.Release.StochasticRepresentation.signedExchangeableLawLevelActualPcaSelectionOptimalityConst
+Prim.Release.StochasticRepresentation.independentStandardizedCoordinateActualPcaSelectionOptimalityConst
+```
 
 ## Reading Path
 
-1. [`docs/proof/THEOREM_NOTE.md`](docs/proof/THEOREM_NOTE.md)
-2. [`docs/proof/PROOF_GUIDE.md`](docs/proof/PROOF_GUIDE.md)
+1. [`docs/proof/PCA_COORDINATE_THEOREM.md`](docs/proof/PCA_COORDINATE_THEOREM.md)
+2. [`docs/proof/THEOREM_NOTE.md`](docs/proof/THEOREM_NOTE.md)
 3. [`docs/release/RELEASE.md`](docs/release/RELEASE.md)
 
-The upload package omits nonessential development material to keep the first
-reading path short.
+The Lean tree is exactly the transitive project import closure of `Prim`. It
+omits audit, historical, convenience, Chinese, and unrelated development
+surfaces.
 
 ## License
 
-This project is released under the MIT license. See [`LICENSE`](LICENSE).
+Released under the MIT license. See [`LICENSE`](LICENSE).

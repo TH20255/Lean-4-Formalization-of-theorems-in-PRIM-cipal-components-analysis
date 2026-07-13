@@ -114,6 +114,28 @@ theorem leadingIndexSet_trace_le_trailingIndexSet_trace_ofDiagonalEntries
         (hentries I) (fun j => hdiag I j))
     hk
 
+/-- Packaged diagonal-entry witnesses imply the fixed-cardinality trace
+sandwich for arbitrary selected coordinate sets. -/
+theorem trace_sandwich_of_card_eq_ofDiagonalEntries
+    (q : ℝ) (hq : 0 ≤ q) (a b : ℝ) (hcoeff : b - a ≤ 0)
+    (hentries :
+      ∀ I,
+        (E.principalBoxData q hq).PreservedCovarianceDiagonalEntries E.μ E.Y I)
+    (hdiag :
+      ∀ I j, (hentries I).diagVal j =
+        (if j ∈ I then b else a) * E.profile.eigenvalue j)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    E.preservedTraceOn q (Prim.LinearAlgebra.leadingIndexSet d k) ≤
+        E.preservedTraceOn q I ∧
+      E.preservedTraceOn q I ≤
+        E.preservedTraceOn q (Prim.LinearAlgebra.trailingIndexSet d k) := by
+  exact E.trace_sandwich_of_card_eq_of_formula q
+    (a * ∑ j, E.profile.eigenvalue j) (b - a) hcoeff
+    (fun I =>
+      E.preservedTraceOn_eq_affine_eigenSum_ofDiagonalEntries q hq I a b
+        (hentries I) (fun j => hdiag I j))
+    hI
+
 /-- Packaged diagonal-entry witnesses imply principal-basis
 leading-versus-trailing trace comparison. -/
 theorem leadingSet_trace_le_trailingSet_trace_ofDiagonalEntries
@@ -135,6 +157,30 @@ theorem leadingSet_trace_le_trailingSet_trace_ofDiagonalEntries
       E.preservedTraceOn_eq_affine_eigenSum_ofDiagonalEntries q hq I a b
         (hentries I) (fun j => hdiag I j))
     basis hbasis hk
+
+/-- Packaged diagonal-entry witnesses imply the principal-basis
+fixed-cardinality trace sandwich for arbitrary selected coordinate sets. -/
+theorem trace_sandwich_on_basis_of_card_eq_ofDiagonalEntries
+    (q : ℝ) (hq : 0 ≤ q) (a b : ℝ) (hcoeff : b - a ≤ 0)
+    (hentries :
+      ∀ I,
+        (E.principalBoxData q hq).PreservedCovarianceDiagonalEntries E.μ E.Y I)
+    (hdiag :
+      ∀ I j, (hentries I).diagVal j =
+        (if j ∈ I then b else a) * E.profile.eigenvalue j)
+    (basis : Prim.LinearAlgebra.PrincipalBasisData d)
+    (hbasis : ∀ i, basis.eigenvalue i = E.profile.eigenvalue i)
+    {k : Nat} {I : Finset (Prim.Idx d)} (hI : I.card = k) :
+    E.preservedTraceOn q (basis.leadingSet k) ≤
+        E.preservedTraceOn q I ∧
+      E.preservedTraceOn q I ≤
+        E.preservedTraceOn q (basis.trailingSet k) := by
+  exact E.trace_sandwich_on_basis_of_card_eq_of_formula q
+    (a * ∑ j, E.profile.eigenvalue j) (b - a) hcoeff
+    (fun I =>
+      E.preservedTraceOn_eq_affine_eigenSum_ofDiagonalEntries q hq I a b
+        (hentries I) (fun j => hdiag I j))
+    basis hbasis hI
 
 
 

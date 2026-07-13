@@ -1,4 +1,5 @@
 import Prim.Probability.QuantileBox.Basic
+import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.MeasureSpace
 
 namespace Prim.Probability
@@ -14,6 +15,27 @@ coordinates remain inside the symmetric box of half-widths `q`.
 def peelEvent {Ω : Type*} [MeasurableSpace Ω] (d : Nat) (X : Ω → Prim.Vec d)
     (q : Fin d → Real) (I : Finset (Fin d)) : Set Ω :=
   {ω | ∀ i ∈ I, |X ω i| ≤ q i}
+
+/-- The central-box target set in coordinate space, before taking a random-vector preimage. -/
+def peelTargetSet (d : Nat) (q : Fin d → Real) (I : Finset (Fin d)) : Set (Prim.Vec d) :=
+  {x | ∀ i ∈ I, |x i| ≤ q i}
+
+/-- A finite-coordinate central box is measurable in the product Borel space. -/
+theorem measurableSet_peelTargetSet (d : Nat) (q : Fin d → Real)
+    (I : Finset (Fin d)) : MeasurableSet (peelTargetSet d q I) := by
+  rw [show peelTargetSet d q I =
+      ⋂ i : I, {x : Prim.Vec d | |x i.1| ≤ q i.1} by
+    ext x
+    simp [peelTargetSet]]
+  exact MeasurableSet.iInter fun i =>
+    measurableSet_le (continuous_abs.measurable.comp (measurable_pi_apply i.1)) measurable_const
+
+/-- Every peeling event is the preimage of its coordinate-space central box. -/
+theorem peelEvent_eq_preimage_peelTargetSet
+    {Ω : Type*} [MeasurableSpace Ω] (d : Nat) (X : Ω → Prim.Vec d)
+    (q : Fin d → Real) (I : Finset (Fin d)) :
+    peelEvent d X q I = X ⁻¹' peelTargetSet d q I := by
+  rfl
 
 @[simp] theorem mem_peelEvent {Ω : Type*} [MeasurableSpace Ω] (d : Nat)
     (X : Ω → Prim.Vec d) (q : Fin d → Real) (I : Finset (Fin d)) (ω : Ω) :

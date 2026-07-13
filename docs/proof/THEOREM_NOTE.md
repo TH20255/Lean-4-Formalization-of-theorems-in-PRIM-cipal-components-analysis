@@ -1,357 +1,62 @@
-# Accepted-Assumptions Theorem Note
+# PCA-Coordinate Endpoint Theorem Synopsis
 
-Version: v0.1.0.
+See [`PCA_COORDINATE_THEOREM.md`](PCA_COORDINATE_THEOREM.md) for the complete
+definitions, lemmas, and ordinary mathematical proof.
 
-This note states the mathematical content of the v0.1.0 theorem boundary. It is
-written for a first reader: the source assumptions are formulas, the conclusion
-is a trace sandwich, and the Lean names are listed only after the mathematics.
+## Result
 
-The proof skeleton and release imports are summarized in
-[PROOF_GUIDE.md](PROOF_GUIDE.md).
-
-## Mathematical Setting
-
-The theorem works in principal coordinates. Fix a dimension $d$ and use the
-coordinate index set $\mathrm{Idx}(d)$.
-
-The stochastic representation is
+Suppose
 
 ```math
-Y_j(\omega)=R(\omega)\sqrt{\lambda_j}\,O_j(\omega)
-\qquad (j\in \mathrm{Idx}(d)).
+X\overset d=m+RAU,
 ```
 
-The ordered principal scale parameters satisfy
+where $A\in\mathbb R^{d\times d}$ is invertible, $U$ is uniform on the unit sphere, and $R\ge0$ is independent of $U$, with
+$0<\mathbb E[R^2]<\infty$. The ordered SVD produces a covariance PCA basis
+$Q$ and eigenvalues
 
 ```math
-\lambda_0\ge \lambda_1\ge\cdots\ge \lambda_{d-1}\ge 0.
+\lambda_0\ge\cdots\ge\lambda_{d-1}>0.
 ```
 
-For a nonnegative scalar radius $q\ge 0$, define the principal half-width
-coordinatewise by
+Fix $0<k\le d$, $0<\alpha<1$, and $k\alpha\le1$. The standardized coordinates
+$Y_j/\sqrt{\lambda_j}$ have one common marginal law. Every direction is therefore cut at the same central quantile interval $[-q,q]$, which becomes
+$[-q\sqrt{\lambda_j},q\sqrt{\lambda_j}]$ on the raw PCA scale. For $|I|=k$, the corresponding acceptance event is
 
 ```math
-w_j(q)=\sqrt{\lambda_j}\,q.
+B_I=\{y:\ |y_j|\le q\sqrt{\lambda_j}\text{ for every }j\in I\},
+\qquad |I|=k.
 ```
 
-For a finite coordinate set $I\subseteq \mathrm{Idx}(d)$, the principal
-central box is
+Let $\Sigma_I=\mathrm{Cov}(Y\mid Y\in B_I)$ and write
 
 ```math
-B_q(I)=\{\omega\mid
-  \forall i\in I,\ |Y_i(\omega)|\le w_i(q)\}.
+T(I)=\mathrm{tr}(\Sigma_I),
+\qquad F(I)=\|\Sigma_I\|_F,
+\qquad V(I)=(2q)^k\prod_{j\in I}\sqrt{\lambda_j}.
 ```
 
-For an orthogonal matrix $U\in O(d)$, write the rotated coordinate vector as
+If $L_k$ contains the $k$ leading principal indices and $S_k$ the $k$ trailing, or pettiest, indices, then
 
 ```math
-(UY)_i(\omega)=\sum_{\ell}U_{i\ell}Y_\ell(\omega).
+T(L_k)\le T(I)\le T(S_k),
+\qquad F(L_k)\le F(I)\le F(S_k),
+\qquad V(S_k)\le V(I)\le V(L_k).
 ```
 
-The rotated central box is
+All $B_I$ have one common probability $p_k\ge1-k\alpha$, so volume is compared among equal-probability candidates. Here $\alpha$ fixes the marginal quantile level, while coordinate dependence induces the joint probability $p_k$, which need not equal $1-\alpha$. Thus $S_k$ is a minimum-volume action in this equal-probability PCA-coordinate decision class, whereas $L_k$ minimizes preserved covariance trace and Frobenius norm. Repeated eigenvalues may make the optimizer non-unique.
 
-```math
-B_q^U(I)=\{\omega\mid
-  \forall i\in I,\ |(UY)_i(\omega)|\le w_i(q)\}.
-```
+## Scope
 
-The covariance below is always taken after conditioning on a box, but its
-entries are still measured in the original principal coordinates. For the
-rotated box, define
+Optimization is only over fixed-cardinality coordinate subsets after PCA, not over free orthogonal rotations. For $k>1$, global optimality over arbitrary rotations is false in general. The elliptical theorem requires a strictly positive covariance spectrum but assumes neither a density nor unimodality. A separate signed-exchangeable law-level extension covers independent common-standardized-shape, common-random-scale, and $\ell_p$-radial models without requiring coordinate independence or ellipticity; its coverage is $1-2k\alpha$. See Section 7.1 of the complete theorem for the distinction between dedicated constructors and abstract-law instances.
 
-```math
-m_{U,I}(j)=\mathbb{E}[Y_j\mid B_q^U(I)],
-```
-
-and
-
-```math
-C_{U,I}(j,\ell)=
-  \mathbb{E}[
-    (Y_j-m_{U,I}(j))(Y_\ell-m_{U,I}(\ell))
-    \mid B_q^U(I)].
-```
-
-When the rotation is the identity matrix, this is the principal-box covariance.
-
-## Accepted Source Assumptions
-
-The v0.1.0 theorem does not derive the following inputs. They are explicit
-source assumptions supplied to Lean as structure fields.
-
-### 1. Quantile and Radius Source
-
-There is a tail level $\alpha\in\mathbb{R}$ and a nonnegative radius $q\ge 0$
-such that every coordinate has at least the displayed tail mass on both sides of
-the principal half-width:
-
-```math
-\alpha\le
-\mu\{\omega:Y_i(\omega)\le -w_i(q)\},
-```
-
-```math
-\alpha\le
-\mu\{\omega:w_i(q)\le Y_i(\omega)\}.
-```
-
-The source also identifies the quantile interval event with the principal box:
-
-```math
-\{\omega\mid
-  \forall i\in I,\ -w_i(q)\le Y_i(\omega)\le w_i(q)\}
-  =B_q(I).
-```
-
-Lean uses this as the packaged quantile/radius boundary. It does not prove the
-one-dimensional tail inequalities in this release.
-
-### 2. Principal-Box Covariance Formula
-
-There are real constants $a,b\in\mathbb{R}$ with nonpositive difference
-$b-a\le 0$.
-
-For every coordinate set $J$, conditioning on the principal box gives a
-diagonal covariance matrix. Its diagonal entries are
-
-```math
-C_{\mathrm{id},J}(j,j)=b\lambda_j
-\qquad (j\in J),
-```
-
-and
-
-```math
-C_{\mathrm{id},J}(j,j)=a\lambda_j
-\qquad (j\notin J).
-```
-
-The off-diagonal entries vanish:
-
-```math
-C_{\mathrm{id},J}(j,\ell)=0
-\qquad (j\ne \ell).
-```
-
-This assumption is the principal-box moment/formula source. The theorem uses
-these two constants in every later trace formula.
-
-### 3. Rotated Diagonal Formula
-
-Fix a cardinality $k$. For every orthogonal matrix $U$ and every coordinate set
-$I$ with $|I|=k$, the rotated conditioned covariance has prescribed diagonal
-entries
-
-```math
-C_{U,I}(j,j)=D_{U,I}(j),
-```
-
-where
-
-```math
-D_{U,I}(j)
-=
-a\lambda_j+
-\mathbf{1}_{j\in I}(b-a)
-  \sum_{\ell}U_{j\ell}^{2}\lambda_\ell.
-```
-
-Equivalently, the stochastic-representation source supplies the weighted
-angular second-moment formula
-
-```math
-\lambda_j\,\mathbb{E}[R^2 O_j^2\mid B_q^U(I)]
-=
-a\lambda_j+
-\mathbf{1}_{j\in I}(b-a)
-  \sum_{\ell}U_{j\ell}^{2}\lambda_\ell,
-```
-
-together with the sign-symmetry information needed to read this as the centered
-second moment $C_{U,I}(j,j)$.
-
-### 4. Rotated Off-Diagonal Cancellation
-
-The upper-triangular v0 source assumes
-
-```math
-C_{U,I}(j,\ell)=0
-\qquad (j<\ell).
-```
-
-Symmetry of covariance supplies the lower-triangular cases. The stronger
-off-diagonal v0 source assumes directly
-
-```math
-C_{U,I}(j,\ell)=0
-\qquad (j\ne \ell).
-```
-
-Thus the rotated covariance target is the diagonal matrix with the displayed
-diagonal entries $D_{U,I}(j)$.
-
-## Trace Objective
-
-The trace objective is the sum of the diagonal entries:
-
-```math
-\mathrm{Obj}(U,I)
-=
-\sum_j D_{U,I}(j).
-```
-
-Expanding the formula for $D_{U,I}(j)$ gives
-
-```math
-\mathrm{Obj}(U,I)
-=
-a\sum_j\lambda_j
-+
-(b-a)\sum_{j\in I}\sum_{\ell}U_{j\ell}^{2}\lambda_\ell.
-```
-
-Let $L_k$ be the coordinate set indexing the $k$ largest principal scale
-parameters, and let $T_k$ be the coordinate set indexing the $k$ smallest
-principal scale parameters. Define
-
-```math
-\mathrm{LowerEndpoint}(k)
-=
-a\sum_j\lambda_j
-+
-(b-a)\sum_{j\in L_k}\lambda_j,
-```
-
-and
-
-```math
-\mathrm{UpperEndpoint}(k)
-=
-a\sum_j\lambda_j
-+
-(b-a)\sum_{j\in T_k}\lambda_j.
-```
-
-The coefficient $b-a$ is nonpositive, so selecting the largest eigenvalues gives
-the lower endpoint and selecting the smallest eigenvalues gives the upper
-endpoint.
-
-## Theorem
-
-For every orthogonal matrix $U$ and every coordinate set $I$ with $|I|=k$, the
-checked theorem proves
-
-```math
-\mathrm{LowerEndpoint}(k)
-\le
-\mathrm{Obj}(U,I)
-\le
-\mathrm{UpperEndpoint}(k).
-```
-
-The same sandwich is proved for both theorem branches:
-
-- the moment branch, written with centered products;
-- the integral branch, written as explicit conditional integrals.
-
-The upper-triangular and full off-diagonal source packages have the same final
-rotation-optimality conclusion.
-
-Under the expansion above, the Lean endpoint names mean:
-
-- `momentLeadingQuantileTrace` and `integralLeadingQuantileTrace` are the lower
-  endpoint.
-- `momentTrailingQuantileTrace` and `integralTrailingQuantileTrace` are the
-  upper endpoint.
-
-## Lean Shape
-
-The shortest public import for theorem-map aliases is:
+## Lean Citations
 
 ```lean
-import Prim.Release.TheoremMap.Core
+import Prim.V0
 ```
 
-The upper-triangular accepted-assumptions source is:
-
-```lean
-S : Prim.Release.AcceptedAssumptionsV0.Source d
-```
-
-Given:
-
-```lean
-U : OrthogonalMatrixRotation d
-I : Finset (Prim.Idx d)
-hI : I.card = S.k
-```
-
-The corresponding same-set theorem is:
-
-```lean
-Prim.Release.AcceptedAssumptionsV0.rotationOptimalityConst
-```
-
-It returns the moment and integral trace sandwiches:
-
-```lean
-(S.toRotationOptimalitySource.momentLeadingQuantileTrace <=
-    S.toRotationOptimalitySource.momentObjective U I /\
-  S.toRotationOptimalitySource.momentObjective U I <=
-    S.toRotationOptimalitySource.momentTrailingQuantileTrace) /\
-  S.toRotationOptimalitySource.integralLeadingQuantileTrace <=
-    S.toRotationOptimalitySource.integralObjective U I /\
-  S.toRotationOptimalitySource.integralObjective U I <=
-    S.toRotationOptimalitySource.integralTrailingQuantileTrace
-```
-
-The full off-diagonal sibling uses:
-
-```lean
-S : Prim.Release.AcceptedAssumptionsV0.OffDiagSource d
-```
-
-and:
-
-```lean
-Prim.Release.AcceptedAssumptionsV0.offDiagRotationOptimalityConst
-```
-
-The compact stochastic citation aliases are also exported by:
-
-```lean
-import Prim.Release.StochasticRepresentation.Core
-```
-
-with names:
-
-- `Prim.Release.StochasticRepresentation.AcceptedAssumptionSource`
-- `Prim.Release.StochasticRepresentation.acceptedAssumptionRotationOptimalityConst`
-- `Prim.Release.StochasticRepresentation.AcceptedAssumptionOffDiagSource`
-- `Prim.Release.StochasticRepresentation.acceptedAssumptionOffDiagRotationOptimalityConst`
-
-The theorem-map aliases are:
-
-- `Prim.Release.TheoremMap.stochasticAcceptedAssumptionSource`
-- `Prim.Release.TheoremMap.stochasticAcceptedAssumptionRotationOptimalityConst`
-- `Prim.Release.TheoremMap.stochasticAcceptedAssumptionOffDiagSource`
-- `Prim.Release.TheoremMap.stochasticAcceptedAssumptionOffDiagRotationOptimalityConst`
-
-## What This Does Not Claim
-
-The v0.1.0 theorem does not prove the quantile/radius source, the angular
-second-moment formula, the sign-symmetry input, or the principal-box covariance
-formula from lower-level probability and measure theory.
-
-It also does not prove a characteristic-function-to-stochastic-representation
-bridge.
-
-The correct release description is:
-
-> rotation optimality from an elliptical stochastic representation plus
-> accepted quantile and principal-box moment/formula source assumptions.
-
-It is not:
-
-> rotation optimality from characteristic functions or from bare measure theory
-> alone.
+- Raw elliptical endpoints: `Prim.Release.StochasticRepresentation.rawMatrixEllipticalPcaSelectionOptimalityConst`
+- Raw elliptical common probability and coverage: `Prim.Release.StochasticRepresentation.rawMatrixEllipticalEqualProbabilityMinimumVolumeCoverageConst`
+- Signed-exchangeable law: `Prim.Release.StochasticRepresentation.signedExchangeableLawLevelActualPcaSelectionOptimalityConst`
+- Independent standardized coordinates: `Prim.Release.StochasticRepresentation.independentStandardizedCoordinateActualPcaSelectionOptimalityConst`

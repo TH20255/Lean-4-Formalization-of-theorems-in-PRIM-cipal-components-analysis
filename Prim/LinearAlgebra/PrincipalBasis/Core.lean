@@ -1,5 +1,6 @@
 import Prim.Basic
 import Mathlib.Data.Real.Sqrt
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 namespace Prim.LinearAlgebra
 
@@ -8,17 +9,20 @@ open scoped BigOperators
 /--
 Principal-basis data for the covariance structure under study.
 
-At this layer we only record the ordered eigenvalue profile together with an
-abstract change-of-basis matrix witnessing that we have moved into principal
-coordinates.
+The represented matrix, orthogonal basis change, and diagonalization identity
+are stored as data.  This keeps principal-coordinate arguments independent of
+how the spectral decomposition was obtained while avoiding proposition-only
+placeholders.
 -/
 structure PrincipalBasisData (d : Nat) where
+  representedMatrix : Prim.Mat d
   eigenvalue : Prim.Idx d → ℝ
   lambda_nonneg : ∀ i, 0 ≤ eigenvalue i
   lambda_antitone : Antitone eigenvalue
   basisMatrix : Prim.Mat d
-  orthogonalBasis : Prop
-  diagonalizesCovariance : Prop
+  basisMatrix_orthogonal : basisMatrix ∈ Matrix.orthogonalGroup (Prim.Idx d) ℝ
+  representedMatrix_eq_conjugate :
+    representedMatrix = basisMatrix * Matrix.diagonal eigenvalue * basisMatrix.transpose
 
 namespace PrincipalBasisData
 

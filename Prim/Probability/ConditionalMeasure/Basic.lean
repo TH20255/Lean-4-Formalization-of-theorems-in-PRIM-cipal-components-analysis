@@ -27,6 +27,13 @@ noncomputable def condOn {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     condOn μ s t = (μ (t ∩ s)) / (μ s) := by
   simp [condOn, Measure.restrict_apply, ht, ENNReal.div_eq_inv_mul, mul_comm]
 
+/-- Evaluate a conditioned measure when the conditioning event is only null-measurable. -/
+@[simp] theorem condOn_apply_of_nullMeasurableSet
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (s t : Set Ω) (hs : NullMeasurableSet s μ) :
+    condOn μ s t = (μ (t ∩ s)) / (μ s) := by
+  simp [condOn, Measure.restrict_apply₀' hs, ENNReal.div_eq_inv_mul, mul_comm]
+
 /-- Conditioning is unchanged by replacing the event with an a.e.-equal event. -/
 theorem condOn_congr_set {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {s t : Set Ω} (h : s =ᵐ[μ] t) :
@@ -78,6 +85,40 @@ theorem measurePreserving_condOn_of_measurePreserving_of_preimage_ae_eq
             exact (τ.restrict_map μ s).symm
       _ = μ.restrict s := by
             rw [hτ.map_eq]
+
+/--
+A measure-preserving equivalence transports one conditioned measure to another
+when the target event has the source event as its preimage, up to ambient a.e.
+equality.
+
+This is the two-event counterpart of
+`measurePreserving_condOn_of_measurePreserving_of_preimage_ae_eq`.
+-/
+theorem measurePreserving_condOn_between_of_measurePreserving_of_preimage_ae_eq
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (s t : Set Ω)
+    (ht : MeasurableSet t)
+    (τ : MeasurableEquiv Ω Ω) (hτ : MeasurePreserving τ μ μ)
+    (hst : Filter.EventuallyEq (ae μ) (Set.preimage τ t) s) :
+    MeasurePreserving τ (condOn μ s) (condOn μ t) := by
+  have hmeasure : μ s = μ t := by
+    calc
+      μ s = μ (Set.preimage τ t) := hst.measure_eq.symm
+      _ = Measure.map τ μ t := (Measure.map_apply τ.measurable ht).symm
+      _ = μ t := by rw [hτ.map_eq]
+  refine
+    { measurable := τ.measurable
+      map_eq := ?_ }
+  unfold condOn
+  rw [Measure.map_smul, hmeasure]
+  congr 1
+  calc
+    (μ.restrict s).map τ =
+        (μ.restrict (Set.preimage τ t)).map τ := by
+          rw [Measure.restrict_congr_set hst]
+    _ = (μ.map τ).restrict t := by
+          exact (τ.restrict_map μ t).symm
+    _ = μ.restrict t := by
+          rw [hτ.map_eq]
 
 /-- A measure-preserving sign symmetry forces the integral of an odd real
 function to vanish.

@@ -27,6 +27,19 @@ noncomputable def identity (d : Nat) : OrthogonalMatrixRotation d :=
     (identity d).matrix = (1 : Prim.Mat d) := by
   rfl
 
+/-- The transpose of an orthogonal-matrix rotation is again a rotation. -/
+noncomputable def transpose (U : OrthogonalMatrixRotation d) :
+    OrthogonalMatrixRotation d :=
+  ⟨U.matrix.transpose, by
+    rw [Matrix.mem_orthogonalGroup_iff]
+    simpa [Matrix.transpose_transpose] using
+      ((Matrix.mem_orthogonalGroup_iff' (A := U.matrix)).mp
+        U.2)⟩
+
+@[simp] theorem transpose_matrix (U : OrthogonalMatrixRotation d) :
+    (transpose U).matrix = U.matrix.transpose := by
+  rfl
+
 @[simp] theorem matrix_mem_orthogonalGroup (U : OrthogonalMatrixRotation d) :
     U.matrix ∈ Matrix.orthogonalGroup (Prim.Idx d) ℝ :=
   U.2

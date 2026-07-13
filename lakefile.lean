@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
-package prim_formalization where
+package «prim_formalization» where
 
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git" @ "v4.29.0"

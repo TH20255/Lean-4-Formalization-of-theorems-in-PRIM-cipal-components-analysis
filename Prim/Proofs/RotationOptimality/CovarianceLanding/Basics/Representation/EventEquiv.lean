@@ -67,6 +67,37 @@ theorem condOn_rotatedPeelEvent_eq_rep
   ext ω
   simp [rotatedPeelEvent, Prim.Elliptical.EllipticalCore.peelSetEvent]
 
+/--
+At the identity rotation, conditioning on the representation-side rotated peel
+event agrees with conditioning on a matching scalar-radius central quantile
+interval.
+-/
+theorem condOn_rotatedRepPeelEvent_identity_eq_quantileInterval
+    (diagonal : KDimensionalDiagonalProfile d)
+    (S : Prim.Elliptical.EllipticalCore.PrincipalCentralQuantileSource diagonal.core)
+    (same_radius : diagonal.q = S.radius)
+    (I : Finset (Prim.Idx d)) :
+    Prim.Probability.condOn diagonal.core.μ
+        (rotatedRepPeelEvent diagonal (OrthogonalMatrixRotation.identity d) I) =
+      Prim.Probability.condOn diagonal.core.μ
+        (S.toCentralQuantileBoxData.intervalEvent I) := by
+  calc
+    Prim.Probability.condOn diagonal.core.μ
+        (rotatedRepPeelEvent diagonal (OrthogonalMatrixRotation.identity d) I) =
+      Prim.Probability.condOn diagonal.core.μ
+        (rotatedPeelEvent diagonal (OrthogonalMatrixRotation.identity d) I) := by
+        exact (condOn_rotatedPeelEvent_eq_rep diagonal
+          (OrthogonalMatrixRotation.identity d) I).symm
+    _ = Prim.Probability.condOn diagonal.core.μ
+          (diagonal.core.peelSetEvent diagonal.q I) := by
+        rw [rotatedPeelEvent_identity]
+    _ = Prim.Probability.condOn diagonal.core.μ
+          (diagonal.core.peelSetEvent S.radius I) := by
+        rw [same_radius]
+    _ = Prim.Probability.condOn diagonal.core.μ
+          (S.toCentralQuantileBoxData.intervalEvent I) := by
+        rw [S.intervalEvent_eq_corePeelSetEvent]
+
 @[simp] theorem rotatedPeelEvent_empty
     (diagonal : KDimensionalDiagonalProfile d) (U : OrthogonalMatrixRotation d) :
     rotatedPeelEvent diagonal U (∅ : Finset (Prim.Idx d)) =

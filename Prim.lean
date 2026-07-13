@@ -1,8 +1,9 @@
-import Prim.Release.TheoremMap.Core
+import Prim.V0
 
 /-!
-Default v0.1.0 reader-facing entry point.
+Default lightweight project entry point.
 
-This slim upload package exposes only the theorem-note citation surface for the
-accepted-assumptions stochastic-representation v0 theorem.
+The default root stays thin so downstream users can reach the
+accepted-assumptions v0 theorem without pulling audit and compatibility routes
+into their import closure.
 -/
